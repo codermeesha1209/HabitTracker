@@ -60,6 +60,50 @@ class Habit:
             for completion in self.completions
         )
 
+    def longest_streak(self):
+        """
+        Calculate the longest consecutive completion streak.
+
+        Returns:
+            int: The longest number of consecutive completed periods.
+        """
+        if not self.completions:
+            return 0
+
+        completion_dates = sorted(
+            datetime.fromisoformat(completion).date()
+            for completion in self.completions
+        )
+
+        if self.periodicity == "daily":
+            periods = sorted(set(completion_dates))
+
+        else:
+            periods = sorted(
+                set(
+                    date - timedelta(days=date.weekday())
+                    for date in completion_dates
+                )
+            )
+
+        longest = 1
+        current = 1
+
+        period_length = (
+            timedelta(days=1)
+            if self.periodicity == "daily"
+            else timedelta(weeks=1)
+        )
+
+        for previous, current_period in zip(periods, periods[1:]):
+            if current_period - previous == period_length:
+                current += 1
+                longest = max(longest, current)
+            else:
+                current = 1
+
+        return longest
+
     def to_dict(self):
         """Convert the habit into a dictionary for JSON storage."""
         return {
